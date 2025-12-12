@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hello World Backend</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to bottom right, #4f46e5, #6d28d9);
+            color: white;
+            text-align: center;
+            padding: 70px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 40px 30px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            display: inline-block;
+            width: 500px;
+        }
+        h1 {
+            font-size: 2.6rem;
+            margin-bottom: 10px;
+        }
+        p {
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+        #ip {
+            font-weight: bold;
+            color: #e0e7ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Hello World from Backend</h1>
+        <p>mid-term evaluation</p>
+        <p>Server IP: <span id="ip">Loading...</span></p>
+    </div>
+
+    <script>
+        async function loadIP() {
+            try {
+                const res = await fetch('/api/info');
+                const data = await res.json();
+                document.getElementById('ip').textContent = data.serverIP ?? "Not found";
+            } catch (err) {
+                document.getElementById('ip').textContent = "Error loading IP";
+            }
+        }
+        loadIP();
+    </script>
+</body>
+</html>
