@@ -69,6 +69,5 @@ jobs:
       run: |
         aws autoscaling describe-instance-refreshes \
           --auto-scaling-group-name hello-backend-asg \
-          --max-items 1 \
           --query "InstanceRefreshes[0].{Status:Status,Percentage:PercentageComplete,StartTime:StartTime}" \
           --output table
