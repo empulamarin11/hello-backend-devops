@@ -1,32 +1,30 @@
-const express = require("express");
-const os = require("os");
-const path = require("path");
+import express from "express";
+import fetch from "node-fetch";
+
 const app = express();
-const port = 3000;
+const PORT = 3000;
 
-// Function to get server IP
-function getServerIP() {
-    const interfaces = os.networkInterfaces();
-    for (const iface of Object.values(interfaces)) {
-        for (const config of iface) {
-            if (config.family === "IPv4" && !config.internal) {
-                return config.address;
-            }
-        }
-    }
-    return "IP not found";
-}
+app.use(express.static("public"));
 
-// Serve static HTML from /public
-app.use(express.static(path.join(__dirname, "public")));
+app.get("/api/info", async (req, res) => {
+  try {
+    const response = await fetch(
+      "http://169.254.169.254/latest/meta-data/local-ipv4",
+      { timeout: 1000 }
+    );
 
-// API endpoint with only IP
-app.get("/api/info", (req, res) => {
+    const instanceIP = await response.text();
+
     res.json({
-        serverIP: getServerIP()
+      instanceIP: instanceIP
     });
+  } catch (error) {
+    res.json({
+      instanceIP: "EC2 metadata not available"
+    });
+  }
 });
 
-app.listen(port, () => {
-    console.log(`🚀 Server running on port ${port}`);
+app.listen(PORT, () => {
+  console.log(`Hello backend running on port ${PORT}`);
 });

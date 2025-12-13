@@ -1,5 +1,8 @@
+FROM node:20-alpine
+
 # Use an official Node.js runtime as the base image
 FROM node:18-alpine
+
 
 # Create app directory
 WORKDIR /app
