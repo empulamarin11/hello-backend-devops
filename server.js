@@ -6,25 +6,44 @@ const PORT = 3000;
 
 app.use(express.static("public"));
 
-app.get("/api/info", async (req, res) => {
+async function getInstanceIP() {
   try {
-    const response = await fetch(
-      "http://169.254.169.254/latest/meta-data/local-ipv4",
-      { timeout: 1000 }
+    // 1. Get IMDSv2 token
+    const tokenResponse = await fetch(
+      "http://169.254.169.254/latest/api/token",
+      {
+        method: "PUT",
+        headers: {
+          "X-aws-ec2-metadata-token-ttl-seconds": "21600"
+        },
+        timeout: 1000
+      }
     );
 
-    const instanceIP = await response.text();
+    const token = await tokenResponse.text();
 
-    res.json({
-      instanceIP: instanceIP
-    });
-  } catch (error) {
-    res.json({
-      instanceIP: "EC2 metadata not available"
-    });
+    // 2. Use token to get instance IP
+    const ipResponse = await fetch(
+      "http://169.254.169.254/latest/meta-data/local-ipv4",
+      {
+        headers: {
+          "X-aws-ec2-metadata-token": token
+        },
+        timeout: 1000
+      }
+    );
+
+    return await ipResponse.text();
+  } catch (err) {
+    return "Metadata unavailable";
   }
+}
+
+app.get("/api/info", async (req, res) => {
+  const instanceIP = await getInstanceIP();
+  res.json({ instanceIP });
 });
 
 app.listen(PORT, () => {
-  console.log(`Hello backend running on port ${PORT}`);
+  console.log(`Backend running on port ${PORT}`);
 });
