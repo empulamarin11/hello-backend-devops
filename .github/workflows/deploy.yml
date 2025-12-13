@@ -52,16 +52,15 @@ jobs:
         aws-region: us-east-1
 
 
-    ###########################################################
+   ###########################################################
     # 6. Trigger ASG Instance Refresh
     ###########################################################
     - name: Trigger Auto Scaling Group refresh
       run: |
         aws autoscaling start-instance-refresh \
           --auto-scaling-group-name hello-backend-asg \
-          --preferences MinHealthyPercentage=50,InstanceWarmup=120
-        echo "Instance refresh triggered."
-
+          --preferences MinHealthyPercentage=50,InstanceWarmup=120 \
+        || echo "Instance refresh already in progress"
 
     ###########################################################
     # 7. Show ASG refresh status
@@ -70,4 +69,6 @@ jobs:
       run: |
         aws autoscaling describe-instance-refreshes \
           --auto-scaling-group-name hello-backend-asg \
+          --max-items 1 \
+          --query "InstanceRefreshes[0].{Status:Status,Percentage:PercentageComplete,StartTime:StartTime}" \
           --output table
